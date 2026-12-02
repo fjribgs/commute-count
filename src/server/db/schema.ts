@@ -230,6 +230,9 @@ export const commuteScenarios = sqliteTable(
     medianMonthlyCost: d.real().notNull(), // P50
     stdDevMonthlyCost: d.real().notNull(), // sigma biaya
     p05MonthlyCost: d.real().notNull(), // best case (5th percentile)
+    p25MonthlyCost: d.real(),
+    p75MonthlyCost: d.real(),
+    p90MonthlyCost: d.real(),
     p95MonthlyCost: d.real().notNull(), // worst case (95th percentile)
     trafficPenaltyCost: d.real().notNull(), // biaya khusus akibat macet
     budgetSafetyProbability: d.real().notNull(), // P(Cost <= Budget) dalam % (0-100)
