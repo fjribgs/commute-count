@@ -98,7 +98,7 @@ export default function KPISection({ result }: Props) {
           <div className="pt-4 text-xs font-medium text-slate-500">
             {/* Hitung % penalty dari total */}
             {data.mean > 0
-              ? `${((data.trafficPenalty / data.mean) * 100).toFixed(1)}% of total fuel cost`
+              ? `${((data.trafficPenalty / data.mean) * 100).toFixed(1)}% dari total pengeluaran bahan bakar`
               : "—"}
           </div>
         </div>
@@ -112,9 +112,6 @@ export default function KPISection({ result }: Props) {
             <div className="text-2xl sm:text-[1.75rem] font-bold tracking-tight text-slate-900 font-mono">
               {data.budgetSafety.toFixed(1)}%
             </div>
-          </div>
-          <div className="pt-4 text-xs font-medium text-slate-500">
-            Chance of staying ≤ Rp {Math.round((result?.p95 ?? 300_000) / 1000)}k
           </div>
         </div>
 
@@ -227,8 +224,8 @@ export default function KPISection({ result }: Props) {
 
             {/* X-Axis Labels — dari data simulasi */}
             <div className="flex justify-between pl-10 pr-2 pt-3 text-[11px] font-mono text-slate-500">
-              {data.xAxisLabels.map((label) => (
-                <span key={label}>{label}</span>
+              {data.xAxisLabels.map((label, idx) => (
+                <span key={`${label}-${idx}`}>{label}</span>
               ))}
             </div>
           </div>
@@ -236,15 +233,6 @@ export default function KPISection({ result }: Props) {
 
         {/* Divider */}
         <div className="my-4 border-t border-slate-100" />
-
-        {/* Footer Statement */}
-        <p className="text-xs sm:text-sm font-medium text-slate-700">
-          <span className="font-semibold text-slate-900">
-            {data.budgetSafety.toFixed(1)}%
-          </span>{" "}
-          of simulated months stay within your Rp{" "}
-          {formatRp(result ? Number(String(result.p95).slice(0, -3)) * 1000 : 300_000)} budget.
-        </p>
       </div>
 
       {/* ===== 3. Callout Box ===== */}

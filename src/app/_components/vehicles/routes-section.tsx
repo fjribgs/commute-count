@@ -53,7 +53,7 @@ export default function RoutesSection() {
       finishWithToast(`Rute "${activated?.name}" sekarang menjadi rute aktif.`);
     },
     onError: (error) => {
-      finishWithToast(error.message || "Gagal mengubah rute aktif.");
+      finishWithToast(error.message ?? "Gagal mengubah rute aktif.");
     },
     onSettled: () => {
       stopLoading();
@@ -70,7 +70,7 @@ export default function RoutesSection() {
       setRouteToDelete(null);
     },
     onError: (error) => {
-      finishWithToast(error.message || "Gagal menghapus rute.");
+      finishWithToast(error.message ?? "Gagal menghapus rute.");
     },
     onSettled: () => {
       stopLoading();

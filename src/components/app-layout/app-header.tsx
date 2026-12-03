@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { SidebarTrigger } from "@/components/ui/sidebar";
@@ -17,7 +18,12 @@ import { api } from "@/trpc/react";
 
 export function AppHeader() {
   const { breadcrumbs } = useBreadcrumb();
+  const [mounted, setMounted] = useState(false);
   const { data, isLoading } = api.commute.getActiveContext.useQuery();
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   const vehicleName = data?.activeVehicle?.name ?? "Belum ada kendaraan";
   const routeName = data?.activeRoute?.name ?? "Belum ada rute";
@@ -46,8 +52,11 @@ export function AppHeader() {
                               {item.title}
                             </BreadcrumbPage>
                           ) : (
-                            <BreadcrumbLink className="pe-1 pb-0.5">
-                              <Link href={item.href}>{item.title}</Link>
+                            <BreadcrumbLink
+                              render={<Link href={item.href} />}
+                              className="pe-1 pb-0.5"
+                            >
+                              {item.title}
                             </BreadcrumbLink>
                           )}
                         </BreadcrumbItem>
@@ -68,7 +77,7 @@ export function AppHeader() {
             title="Kelola Kendaraan & Rute Aktif"
             className="bg-accent text-orange-2xl hover:border-orange-md flex h-full items-center justify-center gap-2 rounded-full border border-gray-300 px-5 py-2 text-xs font-medium transition md:text-sm"
           >
-            {isLoading ? (
+            {!mounted || isLoading ? (
               <span className="text-slate-400">Memuat profil aktif...</span>
             ) : (
               <>
