@@ -124,10 +124,15 @@ export default function VehiclesSection() {
         {vehiclesData.map((vehicle) => (
           <div
             key={vehicle.id}
+            onClick={() => {
+              if (!vehicle.isActive && !setActiveMutation.isPending) {
+                setActiveMutation.mutate({ id: vehicle.id });
+              }
+            }}
             className={`flex flex-col justify-between rounded-2xl border bg-white p-5 transition ${
               vehicle.isActive
                 ? "border-orange-md shadow-[0_2px_10px_rgba(255,160,1,0.06)]"
-                : "border-slate-200/80 shadow-xs"
+                : "cursor-pointer border-slate-200/80 shadow-xs hover:border-orange-md/50"
             }`}
           >
             <div className="flex items-start justify-between gap-2">
@@ -157,14 +162,13 @@ export default function VehiclesSection() {
                 )}
 
                 <DropdownMenu>
-                  <DropdownMenuTrigger>
-                    <button
-                      type="button"
-                      className="cursor-pointer rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 focus:outline-none"
-                      aria-label={`Opsi untuk ${vehicle.name}`}
-                    >
-                      <MoreHorizontal className="size-4" />
-                    </button>
+                  <DropdownMenuTrigger
+                    type="button"
+                    onClick={(e) => e.stopPropagation()}
+                    className="cursor-pointer rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 focus:outline-none"
+                    aria-label={`Opsi untuk ${vehicle.name}`}
+                  >
+                    <MoreHorizontal className="size-4" />
                   </DropdownMenuTrigger>
 
                   <DropdownMenuContent

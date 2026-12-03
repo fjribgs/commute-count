@@ -10,24 +10,19 @@
 // ============================================================
 
 import { useState } from "react"
-import { ChevronDown } from "lucide-react"
 import { runMonteCarlo, type SimResult } from "@/lib/monte-carlo"
+import { api } from "@/trpc/react"
 
 // Props yang diterima dari parent (OverviewClient)
 type Props = {
   onResult: (result: SimResult) => void
 }
 
-// Mapping vehicle ke spesifikasi teknis
-const VEHICLE_SPECS: Record<string, { fuelPrice: number; kmPerLiter: number }> = {
-  "honda-beat":  { fuelPrice: 10_000, kmPerLiter: 45 },
-  "honda-vario": { fuelPrice: 12_500, kmPerLiter: 42 },
-  "yamaha-nmax": { fuelPrice: 12_500, kmPerLiter: 38 },
-}
-
 export default function SimulationParameters({ onResult }: Props) {
+  const { data: vehicles } = api.commute.getVehicles.useQuery()
+  const vehicleList = vehicles ?? []
+
   // ---- State untuk setiap input field ----
-  const [vehicle, setVehicle] = useState("honda-beat")
   const [distance, setDistance] = useState("24")
   const [commuteDays, setCommuteDays] = useState(22)
   const [trafficDelay, setTrafficDelay] = useState("25")
@@ -41,8 +36,11 @@ export default function SimulationParameters({ onResult }: Props) {
   async function handleRun() {
     setIsRunning(true) // Aktifkan loading state
 
-    // Ambil spek kendaraan yang dipilih
-    const specs = VEHICLE_SPECS[vehicle] ?? VEHICLE_SPECS["honda-beat"]!
+    // Ambil spek kendaraan yang sedang aktif dari database
+    const selectedVehicle =
+      vehicleList.find((v) => v.isActive) ?? vehicleList[0]
+    const fuelPrice = selectedVehicle?.fuelPricePerLiter ?? 10_000
+    const kmPerLiter = selectedVehicle?.efficiencyKmPerLiter ?? 45
 
     // Beri waktu sebentar biar UI update dulu (loading spinner muncul)
     // Ini teknik standard React: simulasi berat bisa block UI render
@@ -55,8 +53,8 @@ export default function SimulationParameters({ onResult }: Props) {
       commuteDays:       commuteDays,
       trafficDelayMin:   Number(trafficDelay) || 25,
       variability:       variability,
-      fuelPricePerLiter: specs.fuelPrice,
-      kmPerLiter:        specs.kmPerLiter,
+      kmPerLiter:        kmPerLiter,
+      fuelPricePerLiter: fuelPrice,
       budgetTarget:      Number(budget.replace(/\./g, "")) || 300_000,
     })
 
@@ -75,7 +73,7 @@ export default function SimulationParameters({ onResult }: Props) {
             Parameter Simulasi
           </h2>
           <p className="text-sm text-slate-500">
-            Sesuaikan model dengan rutinitas harian lo.
+            Sesuaikan model dengan rutinitas harian Anda.
           </p>
         </div>
 
@@ -94,25 +92,6 @@ export default function SimulationParameters({ onResult }: Props) {
 
         {/* Form Fields */}
         <div className="space-y-5">
-          {/* Vehicle & Fuel */}
-          <div className="space-y-2">
-            <label className="text-xs sm:text-sm font-medium text-slate-700">
-              Kendaraan &amp; BBM
-            </label>
-            <div className="relative">
-              <select
-                value={vehicle}
-                onChange={(e) => setVehicle(e.target.value)}
-                className="w-full appearance-none rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm font-medium text-slate-900 pr-10 focus:border-amber-500 focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 transition cursor-pointer"
-              >
-                <option value="honda-beat">Honda Beat — Pertalite (Rp 10.000/L)</option>
-                <option value="honda-vario">Honda Vario — Pertamax (Rp 12.500/L)</option>
-                <option value="yamaha-nmax">Yamaha NMAX — Pertamax (Rp 12.500/L)</option>
-              </select>
-              <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 size-4 text-slate-500" />
-            </div>
-          </div>
-
           {/* Daily Round-trip Distance */}
           <div className="space-y-2">
             <label className="text-xs sm:text-sm font-medium text-slate-700">
