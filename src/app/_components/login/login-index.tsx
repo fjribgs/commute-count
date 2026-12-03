@@ -74,7 +74,7 @@ export default function LoginIndex() {
             {loading ? (
               <>
                 <Loader2 className="mr-2.5 h-4 w-4 animate-spin text-slate-500" />
-                Menyambungkan dengan Google...
+                Menghubungkan ke Google...
               </>
             ) : (
               <>
@@ -129,7 +129,7 @@ export default function LoginIndex() {
                   Prediksi BBM Bulanan
                 </span>
                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-700 border border-amber-200/60">
-                  5,000 simulasi
+                  5.000 simulasi
                 </span>
               </div>
               <h3 className="text-base font-semibold text-slate-900 mb-6">
@@ -229,7 +229,7 @@ export default function LoginIndex() {
               <div className="w-1 h-9 rounded-full bg-amber-500 shrink-0" />
               <div>
                 <p className="text-[11px] text-slate-400 font-medium mb-0.5">
-                  Interval Kepercayaan 95%
+                  95% Interval Kepercayaan
                 </p>
                 <p className="font-mono text-sm sm:text-base font-bold tracking-tight text-slate-900">
                   Rp 245.000 - Rp 335.000

@@ -145,6 +145,10 @@ export const vehicles = sqliteTable(
       .references(() => user.id, { onDelete: "cascade" }),
     name: d.text({ length: 100 }).notNull(), // misal: "Honda Beat"
     subtitle: d.text({ length: 100 }), // misal: "Daily ride" / "Weekend ride"
+    vehicleType: d
+      .text({ length: 255 })
+      .default("MOTORCYCLE")
+      .notNull(),
     efficiencyKmPerLiter: d.real().notNull(), // misal: 45.0 (km/L)
     fuelType: d.text({ length: 50 }).notNull(), // misal: "Pertalite", "Pertamax"
     fuelPricePerLiter: d.integer({ mode: "number" }).notNull(), // misal: 10000 (Rp)
@@ -226,6 +230,9 @@ export const commuteScenarios = sqliteTable(
     medianMonthlyCost: d.real().notNull(), // P50
     stdDevMonthlyCost: d.real().notNull(), // sigma biaya
     p05MonthlyCost: d.real().notNull(), // best case (5th percentile)
+    p25MonthlyCost: d.real(),
+    p75MonthlyCost: d.real(),
+    p90MonthlyCost: d.real(),
     p95MonthlyCost: d.real().notNull(), // worst case (95th percentile)
     trafficPenaltyCost: d.real().notNull(), // biaya khusus akibat macet
     budgetSafetyProbability: d.real().notNull(), // P(Cost <= Budget) dalam % (0-100)

@@ -1,5 +1,5 @@
 import AppLayout from "@/layouts/app-layout";
-import { Toaster } from "@/components/ui/toast";
+import { Toaster } from "sonner";
 import { BreadcrumbProvider } from "@/hooks/use-breadcrumb";
 
 export default function RootLayout({
@@ -8,7 +8,10 @@ export default function RootLayout({
   return (
     <BreadcrumbProvider>
       <AppLayout>
-        <Toaster />
+        <Toaster
+          position='top-right'
+          theme='light'
+        />
         {children}
       </AppLayout>
     </BreadcrumbProvider>

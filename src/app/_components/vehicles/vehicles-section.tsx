@@ -1,93 +1,211 @@
-"use client"
+"use client";
 
-import { Bike, MoreHorizontal, Plus } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { useState } from "react";
+import {
+  Bike,
+  Car,
+  CheckCircle2,
+  MoreHorizontal,
+  Pencil,
+  Plus,
+  Trash2,
+} from "lucide-react";
+import VehicleFormDialog from "@/app/_components/vehicles/vehicle-form";
+import { DeleteDialog } from "@/components/delete-dialog";
+import { useNavigationLoader } from "@/components/navigation-loader";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { api, type RouterOutputs } from "@/trpc/react";
 
-interface Vehicle {
-  id: string
-  name: string
-  subtitle: string
-  efficiency: string
-  fuelType: string
-  fuelPrice: string
-  isDefault?: boolean
-}
+type VehicleItem = RouterOutputs["commute"]["getVehicles"][number];
 
-const VEHICLES_DATA: Vehicle[] = [
-  {
-    id: "1",
-    name: "Honda Beat",
-    subtitle: "Daily ride",
-    efficiency: "45 km/L",
-    fuelType: "Pertalite",
-    fuelPrice: "Rp 10.000/L",
-    isDefault: true,
-  },
-  {
-    id: "2",
-    name: "Honda Vario 160",
-    subtitle: "Weekend ride",
-    efficiency: "40 km/L",
-    fuelType: "Pertamax",
-    fuelPrice: "Rp 12.100/L",
-    isDefault: false,
-  },
-]
+const formatRupiah = (amount: number) =>
+  new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    maximumFractionDigits: 0,
+  }).format(amount);
 
 export default function VehiclesSection() {
+  const [vehiclesData] = api.commute.getVehicles.useSuspenseQuery();
+  const utils = api.useUtils();
+  const { startLoading, stopLoading, finishWithToast } = useNavigationLoader();
+
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [selectedVehicle, setSelectedVehicle] = useState<VehicleItem | null>(
+    null,
+  );
+  const [vehicleToDelete, setVehicleToDelete] = useState<VehicleItem | null>(
+    null,
+  );
+
+  const setActiveMutation = api.commute.setActiveVehicle.useMutation({
+    onMutate: () => {
+      startLoading();
+    },
+    onSuccess: async (activated) => {
+      await Promise.all([
+        utils.commute.getVehicles.invalidate(),
+        utils.commute.getActiveContext.invalidate(),
+      ]);
+      const message = `"${activated?.name}" sekarang menjadi kendaraan aktif.`;
+      finishWithToast(message);
+    },
+    onError: (error) => {
+      const message = error.message ?? "Gagal mengubah kendaraan aktif.";
+      finishWithToast(message);
+    },
+    onSettled: () => {
+      stopLoading();
+    },
+  });
+
+  const deleteMutation = api.commute.deleteVehicle.useMutation({
+    onMutate: () => {
+      startLoading();
+    },
+    onSuccess: async (deleted) => {
+      await utils.commute.getVehicles.invalidate();
+      const message = `Kendaraan "${deleted?.name}" berhasil dihapus.`;
+      finishWithToast(message);
+      setVehicleToDelete(null);
+    },
+    onError: (error) => {
+      const message = error.message ?? "Gagal menghapus kendaraan.";
+      finishWithToast(message);
+    },
+    onSettled: () => {
+      stopLoading();
+    },
+  });
+
+  const handleOpenCreate = () => {
+    setSelectedVehicle(null);
+    setIsFormOpen(true);
+  };
+
+  const handleOpenEdit = (vehicle: VehicleItem) => {
+    setSelectedVehicle(vehicle);
+    setIsFormOpen(true);
+  };
+
+  const handleConfirmDelete = () => {
+    if (!vehicleToDelete) return;
+    deleteMutation.mutate({ id: vehicleToDelete.id });
+  };
+
   return (
     <section className="space-y-4">
-      <div className="flex items-center justify-between h-10">
+      <div className="flex h-10 items-center justify-between">
         <div className="flex items-baseline gap-3">
           <h2 className="text-orange-2xl text-lg font-semibold tracking-tight">
             Kendaraan Saya
           </h2>
           <span className="text-xs text-slate-400">
-            {VEHICLES_DATA.length} kendaraan tersimpan
+            {vehiclesData.length} kendaraan tersimpan
           </span>
         </div>
-        <Button className="bg-orange-lg hover:bg-orange-lg/90 text-orange-2xl cursor-pointer rounded-lg px-4 font-semibold shadow-none h-full">
+        <Button
+          onClick={handleOpenCreate}
+          className="bg-orange-lg hover:bg-orange-lg/90 text-orange-2xl h-full cursor-pointer rounded-lg px-4 font-semibold shadow-none"
+        >
           <Plus className="mr-1.5 size-4 font-semibold" />
           Tambah Kendaraan
         </Button>
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        {VEHICLES_DATA.map((vehicle) => (
+        {vehiclesData.map((vehicle) => (
           <div
             key={vehicle.id}
             className={`flex flex-col justify-between rounded-2xl border bg-white p-5 transition ${
-              vehicle.isDefault
+              vehicle.isActive
                 ? "border-orange-md shadow-[0_2px_10px_rgba(255,160,1,0.06)]"
                 : "border-slate-200/80 shadow-xs"
             }`}
           >
-            <div className="flex items-start justify-between">
+            <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-3.5">
-                <div className="bg-orange-sm text-orange-lg flex size-11 items-center justify-center rounded-xl">
-                  <Bike className="size-5" />
+                <div className="bg-orange-sm text-orange-lg flex size-11 shrink-0 items-center justify-center rounded-xl">
+                  {vehicle.vehicleType === "CAR" ? (
+                    <Car className="size-5" />
+                  ) : (
+                    <Bike className="size-5" />
+                  )}
                 </div>
                 <div>
                   <h3 className="text-orange-2xl text-base font-semibold">
                     {vehicle.name}
                   </h3>
-                  <p className="text-xs text-slate-400">{vehicle.subtitle === "Daily ride" ? "Motor harian" : vehicle.subtitle === "Weekend ride" ? "Motor weekend" : vehicle.subtitle}</p>
+                  <p className="text-xs text-slate-400">
+                    {vehicle.subtitle ?? "Kendaraan pribadi"}
+                  </p>
                 </div>
               </div>
 
-              {vehicle.isDefault ? (
-                <span className="bg-orange-sm text-orange-xl rounded-full px-3 py-1 text-xs font-medium">
-                  Utama
-                </span>
-              ) : (
-                <button
-                  type="button"
-                  className="cursor-pointer rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
-                  aria-label="Vehicle options"
-                >
-                  <MoreHorizontal className="size-4" />
-                </button>
-              )}
+              <div className="flex items-center gap-1.5">
+                {vehicle.isActive && (
+                  <span className="bg-orange-sm text-orange-xl rounded-full px-3 py-1 text-xs font-medium">
+                    Aktif
+                  </span>
+                )}
+
+                <DropdownMenu>
+                  <DropdownMenuTrigger>
+                    <button
+                      type="button"
+                      className="cursor-pointer rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 focus:outline-none"
+                      aria-label={`Opsi untuk ${vehicle.name}`}
+                    >
+                      <MoreHorizontal className="size-4" />
+                    </button>
+                  </DropdownMenuTrigger>
+
+                  <DropdownMenuContent
+                    align="end"
+                    className="w-48 rounded-xl border-slate-200/80 bg-white p-1.5 shadow-md"
+                  >
+                    {!vehicle.isActive && (
+                      <>
+                        <DropdownMenuItem
+                          onClick={() =>
+                            setActiveMutation.mutate({ id: vehicle.id })
+                          }
+                          disabled={setActiveMutation.isPending}
+                          className="focus:bg-orange-sm/60 focus:text-orange-2xl flex cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium text-slate-700"
+                        >
+                          <span>Jadikan Aktif</span>
+                          <CheckCircle2 className="text-orange-lg size-4" />
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator className="my-1 bg-slate-100" />
+                      </>
+                    )}
+
+                    <DropdownMenuItem
+                      onClick={() => handleOpenEdit(vehicle)}
+                      className="flex cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium text-slate-700 focus:bg-slate-100"
+                    >
+                      <span>Edit Kendaraan</span>
+                      <Pencil className="size-3.5 text-slate-500" />
+                    </DropdownMenuItem>
+
+                    <DropdownMenuItem
+                      onClick={() => setVehicleToDelete(vehicle)}
+                      disabled={deleteMutation.isPending}
+                      className="mt-0.5 flex cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-xs font-medium text-red-600 focus:bg-red-50 focus:text-red-700"
+                    >
+                      <span>Hapus</span>
+                      <Trash2 className="size-3.5 text-red-500" />
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              </div>
             </div>
 
             <hr className="my-4 border-slate-100" />
@@ -98,7 +216,7 @@ export default function VehiclesSection() {
                   Efisiensi
                 </p>
                 <p className="text-orange-2xl mt-1 font-mono text-base font-semibold">
-                  {vehicle.efficiency}
+                  {vehicle.efficiencyKmPerLiter} km/L
                 </p>
               </div>
 
@@ -111,7 +229,7 @@ export default function VehiclesSection() {
                     {vehicle.fuelType}
                   </span>
                   <span className="font-mono text-xs text-slate-600">
-                    {vehicle.fuelPrice}
+                    {formatRupiah(vehicle.fuelPricePerLiter)}/L
                   </span>
                 </div>
               </div>
@@ -121,6 +239,7 @@ export default function VehiclesSection() {
 
         <button
           type="button"
+          onClick={handleOpenCreate}
           className="hover:border-orange-md hover:bg-orange-sm/20 flex min-h-43 cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white/60 p-6 text-center transition"
         >
           <Plus className="mb-2 size-6 text-slate-400" />
@@ -132,6 +251,33 @@ export default function VehiclesSection() {
           </span>
         </button>
       </div>
+
+      {/* dialogs */}
+      <VehicleFormDialog
+        open={isFormOpen}
+        onOpenChange={setIsFormOpen}
+        initialData={selectedVehicle}
+      />
+
+      <DeleteDialog
+        open={Boolean(vehicleToDelete)}
+        onOpenChange={(open) => {
+          if (!open) setVehicleToDelete(null);
+        }}
+        title="Hapus Kendaraan?"
+        description={
+          <>
+            Apakah Anda yakin ingin menghapus{" "}
+            <span className="font-semibold text-slate-700">
+              {vehicleToDelete?.name}
+            </span>
+            ? Data skenario simulasi yang terhubung tetap tersimpan, namun
+            referensi ke kendaraan ini akan dilepas.
+          </>
+        }
+        onConfirm={handleConfirmDelete}
+        isLoading={deleteMutation.isPending}
+      />
     </section>
-  )
+  );
 }
