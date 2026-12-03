@@ -2,13 +2,17 @@ import type { DescriptiveStatRow } from "./types";
 
 interface DescriptiveStatsCardProps {
   rows: DescriptiveStatRow[];
-  subtitle?: string;
+  scenarioName?: string;
 }
 
 export default function DescriptiveStatsCard({
   rows,
-  subtitle = "Biaya BBM bulanan · Rupiah Indonesia (Rp)",
+  scenarioName,
 }: DescriptiveStatsCardProps) {
+  const subtitle = scenarioName
+    ? `${scenarioName} · Rupiah Indonesia (Rp)`
+    : "Biaya BBM bulanan · Rupiah Indonesia (Rp)";
+
   return (
     <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs">
       <div className="p-6 pb-4">

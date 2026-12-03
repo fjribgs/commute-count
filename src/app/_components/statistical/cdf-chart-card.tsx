@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   Area,
   AreaChart,
@@ -11,7 +12,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import type { CdfSummary } from "./types";
+import type { CdfDataPoint, CdfSummary } from "./types";
 
 interface CdfChartCardProps {
   data: CdfSummary;
@@ -21,6 +22,8 @@ const formatCurrencyShort = (val: number) => `Rp ${Math.round(val / 1000)} rb`;
 const formatCurrencyFull = (val: number) => `Rp ${val.toLocaleString("id-ID")}`;
 
 export default function CdfChartCard({ data }: CdfChartCardProps) {
+  const [isChartHovered, setIsChartHovered] = useState(false);
+
   const activePoint = data.points.find(
     (p) => p.percentileLabel === data.activePercentile,
   );
@@ -36,11 +39,21 @@ export default function CdfChartCard({ data }: CdfChartCardProps) {
         </p>
       </div>
 
-      <div className="relative h-64 w-full">
+      <div
+        className="relative h-64 w-full"
+        onMouseEnter={() => setIsChartHovered(true)}
+        onMouseLeave={() => setIsChartHovered(false)}
+      >
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart
             data={data.points}
             margin={{ top: 10, right: 16, left: -12, bottom: 8 }}
+            onMouseMove={(state) => {
+              if (state?.isTooltipActive) {
+                setIsChartHovered(true);
+              }
+            }}
+            onMouseLeave={() => setIsChartHovered(false)}
           >
             <defs>
               <linearGradient
@@ -76,28 +89,68 @@ export default function CdfChartCard({ data }: CdfChartCardProps) {
             <YAxis
               domain={[0, 100]}
               ticks={[0, 25, 50, 75, 100]}
-              tickFormatter={(val: string) => `${val}%`}
+              tickFormatter={(val) => `${val}%`}
               axisLine={false}
               tickLine={false}
               tick={{ fill: "#64748B", fontSize: 11, fontFamily: "monospace" }}
             />
 
             <Tooltip
-              formatter={(value) => [`${Number(value ?? 0)}%`, "Peluang Kumulatif"]}
-              labelFormatter={(label) =>
-                `Biaya: ${formatCurrencyFull(Number(label ?? 0))}`
-              }
-              contentStyle={{
-                backgroundColor: "#0F172A",
-                borderColor: "#1E293B",
-                borderRadius: "0.75rem",
-                color: "#F8FAFC",
-                fontSize: "12px",
+              cursor={{
+                stroke: "#94A3B8",
+                strokeWidth: 1,
+                strokeDasharray: "4 4",
               }}
-              itemStyle={{ color: "#FFA001", fontFamily: "monospace" }}
+              content={({ active, payload }) => {
+                if (!active || !payload?.length) return null;
+                const point = payload[0]?.payload as CdfDataPoint | undefined;
+                if (!point) return null;
+
+                const overBudgetProb = Math.max(0, 100 - point.probability);
+
+                return (
+                  <div className="bg-orange-2xl min-w-52 rounded-xl border border-slate-800 p-3.5 text-xs text-slate-100 shadow-xl">
+                    <div className="mb-2 flex items-center justify-between gap-3 border-b border-slate-800 pb-2">
+                      <span className="text-slate-400">Batas Biaya</span>
+                      <span className="font-mono font-semibold text-white">
+                        {formatCurrencyFull(point.cost)}
+                      </span>
+                    </div>
+
+                    <div className="space-y-1.5 font-mono">
+                      <div className="flex items-center justify-between gap-4">
+                        <span className="font-sans text-slate-400">
+                          Peluang Aman (≤)
+                        </span>
+                        <span className="text-orange-lg font-semibold">
+                          {point.probability}%
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between gap-4">
+                        <span className="font-sans text-slate-400">
+                          Risiko Melebihi (&gt;)
+                        </span>
+                        <span className="text-slate-300">
+                          {overBudgetProb}%
+                        </span>
+                      </div>
+                      {point.percentileLabel && (
+                        <div className="mt-2 flex items-center justify-between border-t border-slate-800 pt-1.5">
+                          <span className="font-sans text-slate-400">
+                            Titik Kuantil
+                          </span>
+                          <span className="bg-orange-lg/20 text-orange-lg rounded px-1.5 py-0.5 font-semibold">
+                            {point.percentileLabel}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              }}
             />
 
-            {activePoint && (
+            {activePoint && !isChartHovered && (
               <>
                 <ReferenceLine
                   y={activePoint.probability}
@@ -126,7 +179,7 @@ export default function CdfChartCard({ data }: CdfChartCardProps) {
               }}
             />
 
-            {activePoint && (
+            {activePoint && !isChartHovered && (
               <ReferenceDot
                 x={activePoint.cost}
                 y={activePoint.probability}
@@ -139,8 +192,14 @@ export default function CdfChartCard({ data }: CdfChartCardProps) {
           </AreaChart>
         </ResponsiveContainer>
 
-        {/* Floating Percentile Callout Card */}
-        <div className="bg-orange-2xl pointer-events-none absolute right-5 bottom-8 w-44 rounded-xl p-3.5 text-xs shadow-lg">
+        {/* Floating Percentile Callout Card — otomatis hilang saat grafik di-hover */}
+        <div
+          className={`bg-orange-2xl pointer-events-none absolute right-5 bottom-8 w-44 rounded-xl p-3.5 text-xs shadow-lg transition-all duration-200 ${
+            isChartHovered
+              ? "translate-y-1 opacity-0"
+              : "translate-y-0 opacity-100"
+          }`}
+        >
           <div className="space-y-2 font-mono">
             {(
               [

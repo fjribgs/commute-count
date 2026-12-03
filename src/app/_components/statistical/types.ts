@@ -58,7 +58,10 @@ export interface RegressionCoefficient {
 export interface RegressionSummary {
   equationLines: [string, string];
   rSquared: string;
+  rSquaredValue: number;
   rSquaredDescription: string;
+  isCalibratedFromLogs: boolean;
+  sampleSize: number;
   coefficients: RegressionCoefficient[];
   footnote: string;
 }

@@ -84,12 +84,15 @@ export default function TornadoChartCard({ data }: TornadoChartCardProps) {
 
             <Tooltip
               cursor={{ fill: "#F8FAFC" }}
-              formatter={(value, name) => [
-                formatDeltaLabel(Number(value ?? 0)),
-                name === "lowImpact"
-                  ? "Input lebih rendah"
-                  : "Input lebih tinggi",
-              ]}
+              formatter={(value, name) => {
+                const num = Number(value ?? 0);
+                const sign = num > 0 ? "+" : num < 0 ? "-" : "";
+                const formattedRp = `${sign}Rp ${Math.abs(num).toLocaleString("id-ID")}`;
+                return [
+                  formattedRp,
+                  name === "lowImpact" ? "Skenario Optimis (Input Rendah)" : "Skenario Pesimis (Input Tinggi)",
+                ];
+              }}
               contentStyle={{
                 backgroundColor: "#0F172A",
                 borderColor: "#1E293B",
@@ -97,6 +100,7 @@ export default function TornadoChartCard({ data }: TornadoChartCardProps) {
                 color: "#F8FAFC",
                 fontSize: "12px",
               }}
+              itemStyle={{ fontFamily: "monospace" }}
             />
 
             <ReferenceLine x={0} stroke="#CBD5E1" strokeWidth={1.5} />
