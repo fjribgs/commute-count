@@ -1,7 +1,10 @@
+import { Suspense } from "react";
 import { auth } from "@/server/better-auth";
 import { headers } from "next/headers";
 import { redirect } from 'next/navigation';
 import PageBreadcrumb from "@/components/page-breadcrumb";
+import { Skeleton } from "@/components/ui/skeleton";
+import { api, HydrateClient } from "@/trpc/server";
 
 import HeaderSection from "@/app/_components/overview/header-section";
 import VehiclesSection from "@/app/_components/vehicles/vehicles-section";
@@ -16,23 +19,37 @@ export default async function HomePage() {
     redirect("/login");
   }
 
+  void api.commute.getVehicles.prefetch();
+
   return (
-    <div className="space-y-4">
-      <PageBreadcrumb
-        items={[
-          {
-            title: "Ringkasan & Simulator",
-            href: "/",
+    <HydrateClient>
+      <div className="space-y-4">
+        <PageBreadcrumb
+          items={[
+            {
+              title: "Ringkasan & Simulator",
+              href: "/",
+            }
+          ]}
+        />
+        <HeaderSection />
+        <Suspense
+          fallback={
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              <Skeleton className="h-44 rounded-2xl" />
+              <Skeleton className="h-44 rounded-2xl" />
+              <Skeleton className="h-44 rounded-2xl" />
+            </div>
           }
-        ]}
-      />
-      <HeaderSection />
-      <VehiclesSection />
-      {/*
-        OverviewClient adalah "client boundary" — semua state management
-        ada di dalam sini, page.tsx tetap bersih sebagai Server Component.
-      */}
-      <OverviewClient />
-    </div>
+        >
+          <VehiclesSection />
+        </Suspense>
+        {/*
+          OverviewClient adalah "client boundary" — semua state management
+          ada di dalam sini, page.tsx tetap bersih sebagai Server Component.
+        */}
+        <OverviewClient />
+      </div>
+    </HydrateClient>
   );
 }
