@@ -163,7 +163,7 @@ export default function VehicleFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="border-orange-md rounded-2xl border bg-white sm:max-w-xl">
+      <DialogContent className="border-orange-md rounded-2xl border bg-white sm:max-w-xl p-6">
         <DialogHeader>
           <DialogTitle className="text-orange-2xl text-xl font-semibold">
             {isEditMode ? "Edit Kendaraan" : "Tambah Kendaraan Baru"}
