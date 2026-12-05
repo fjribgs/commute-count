@@ -31,6 +31,56 @@ export default function SimulationParameters({ onResult }: Props) {
 
   // Loading state: true saat simulasi sedang berjalan
   const [isRunning, setIsRunning] = useState(false)
+  const [saveStatus, setSaveStatus] = useState<"idle" | "saved" | "error">("idle")
+
+  const saveScenario = api.commute.saveScenario.useMutation({
+    onSuccess: () => {
+      setSaveStatus("saved")
+      void utils.commute.getScenarios.invalidate()
+      setTimeout(() => setSaveStatus("idle"), 3000)
+    },
+    onError: () => {
+      setSaveStatus("error")
+      setTimeout(() => setSaveStatus("idle"), 3000)
+    },
+  })
+
+  async function handleSaveScenario() {
+    const selectedVehicle =
+      vehicleList.find((v) => v.isActive) ?? vehicleList[0]
+    const fuelPrice = selectedVehicle?.fuelPricePerLiter ?? 10_000
+    const kmPerLiter = selectedVehicle?.efficiencyKmPerLiter ?? 45
+    const distanceKm = Number(distance) || 24
+    const trafficDelayMin = Number(trafficDelay) || 25
+    const budgetTarget = Number(budget.replace(/\./g, "")) || 300_000
+
+    const result = runMonteCarlo({
+      distanceKm,
+      commuteDays,
+      trafficDelayMin,
+      variability,
+      kmPerLiter,
+      fuelPricePerLiter: fuelPrice,
+      budgetTarget,
+    })
+
+    onResult(result)
+
+    await saveScenario.mutateAsync({
+      scenarioName: `Skenario ${distanceKm}km • ${commuteDays} hari`,
+      vehicleId: selectedVehicle?.id,
+      distanceKm,
+      commuteDaysPerMonth: commuteDays,
+      avgTrafficMinutes: trafficDelayMin,
+      variabilityLevel: variability.toUpperCase() as "LOW" | "MEDIUM" | "HIGH",
+      targetMonthlyBudget: budgetTarget,
+      expectedMonthlyCost: result.mean,
+      p05MonthlyCost: result.p5,
+      p95MonthlyCost: result.p95,
+      trafficPenaltyCost: result.trafficPenalty,
+      budgetSafetyProbability: result.budgetSafety,
+    })
+  }
 
   // ---- Handler tombol Run Simulation ----
   async function handleRun() {
@@ -64,6 +114,56 @@ export default function SimulationParameters({ onResult }: Props) {
     setIsRunning(false) // Matikan loading state
   }
 
+  const utils = api.useUtils()
+const { data: scenarios = [] } = api.commute.getScenarios.useQuery()
+
+const [renamingScenario, setRenamingScenario] = useState<{
+  id: string
+  originalName: string
+} | null>(null)
+const [renameInput, setRenameInput] = useState("")
+
+const renameScenario = api.commute.renameScenario.useMutation({
+  onSuccess: () => {
+    setRenamingScenario(null)
+    void utils.commute.getScenarios.invalidate()
+  },
+})
+
+const deleteScenario = api.commute.deleteScenario.useMutation({
+  onSuccess: () => utils.commute.getScenarios.invalidate(),
+})
+
+function handleSelectScenario(s: (typeof scenarios)[number]) {
+  const varLevel = s.variabilityLevel.toLowerCase() as "low" | "medium" | "high"
+
+  setDistance(String(s.distanceKm))
+  setCommuteDays(s.commuteDaysPerMonth)
+  setTrafficDelay(String(s.avgTrafficMinutes))
+  setVariability(varLevel)
+  setBudget(String(s.targetMonthlyBudget))
+
+  const selectedVehicle =
+    vehicleList.find((v) => v.id === s.vehicleId) ??
+    vehicleList.find((v) => v.isActive) ??
+    vehicleList[0]
+
+  const result = runMonteCarlo({
+    distanceKm: s.distanceKm,
+    commuteDays: s.commuteDaysPerMonth,
+    trafficDelayMin: s.avgTrafficMinutes,
+    variability: varLevel,
+    kmPerLiter: selectedVehicle?.efficiencyKmPerLiter ?? 45,
+    fuelPricePerLiter: selectedVehicle?.fuelPricePerLiter ?? 10_000,
+    budgetTarget: s.targetMonthlyBudget,
+  })
+
+  onResult(result)
+}
+
+// Di saveScenario.useMutation({ onSuccess: ... }), tambahkan juga:
+// utils.commute.getScenarios.invalidate()
+
   return (
     <section className="space-y-4">
       <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs p-5 sm:p-6">
@@ -81,11 +181,66 @@ export default function SimulationParameters({ onResult }: Props) {
         <div className="mt-4">
           <button
             type="button"
-            className="w-full rounded-xl border border-slate-200 bg-white py-3 px-4 text-center text-sm font-semibold text-slate-900 shadow-2xs hover:bg-slate-50 transition cursor-pointer"
+            onClick={handleSaveScenario}
+            disabled={saveScenario.isPending}
+            className="w-full rounded-xl border border-slate-200 bg-white py-3 px-4 text-center text-sm font-semibold text-slate-900 shadow-2xs hover:bg-slate-50 transition cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
           >
-            Simpan Skenario
+            {saveScenario.isPending
+              ? "Menyimpan..."
+              : saveStatus === "saved"
+                ? "Skenario Tersimpan!"
+                : saveStatus === "error"
+                  ? "Gagal Menyimpan"
+                  : "Simpan Skenario"}
           </button>
         </div>
+
+        {/* Saved Scenarios List */}
+        {scenarios.length > 0 && (
+          <div className="mt-4 space-y-2">
+            <p className="text-xs font-medium text-slate-500">
+              Skenario Tersimpan
+            </p>
+            <div className="max-h-44 space-y-1.5 overflow-y-auto pr-1">
+              {scenarios.map((s) => (
+                <div
+                  key={s.id}
+                  className="flex items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/70 px-3 py-2 text-xs"
+                >
+                  <button
+                    type="button"
+                    onClick={() => handleSelectScenario(s)}
+                    className="flex-1 truncate text-left font-medium text-slate-800 hover:text-amber-600 transition cursor-pointer"
+                    title={s.scenarioName}
+                  >
+                    {s.scenarioName}
+                  </button>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setRenamingScenario({ id: s.id, originalName: s.scenarioName })
+                        setRenameInput(s.scenarioName)
+                      }}
+                      disabled={renameScenario.isPending}
+                      className="rounded-md px-2 py-1 text-[11px] font-medium text-slate-600 hover:bg-slate-200/70 transition cursor-pointer disabled:opacity-50"
+                    >
+                      Rename
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => deleteScenario.mutate({ id: s.id })}
+                      disabled={deleteScenario.isPending}
+                      className="rounded-md px-2 py-1 text-[11px] font-medium text-rose-600 hover:bg-rose-50 transition cursor-pointer disabled:opacity-50"
+                    >
+                      Hapus
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Divider */}
         <div className="my-5 border-t border-slate-100" />
@@ -101,7 +256,17 @@ export default function SimulationParameters({ onResult }: Props) {
               <input
                 type="number"
                 value={distance}
-                onChange={(e) => setDistance(e.target.value)}
+                onChange={(e) => {
+                  const val = e.target.value
+                  if (val === "" || Number(val) >= 1) {
+                    setDistance(val)
+                  }
+                }}
+                onBlur={() => {
+                  if (!distance || Number(distance) < 1) {
+                    setDistance("1")
+                  }
+                }}
                 className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm font-medium text-slate-900 pr-12 focus:border-amber-500 focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 transition"
                 placeholder="24"
               />
@@ -206,6 +371,74 @@ export default function SimulationParameters({ onResult }: Props) {
           </div>
         </div>
       </div>
+
+      {/* Rename Scenario Modal */}
+      {renamingScenario && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/40 p-4 backdrop-blur-[2px]"
+          onClick={() => {
+            if (!renameScenario.isPending) setRenamingScenario(null)
+          }}
+        >
+          <div
+            className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-5 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-sm font-semibold text-slate-900">
+              Rename Skenario
+            </h3>
+            <p className="mt-1 text-xs text-slate-500">
+              Masukkan nama baru untuk skenario ini.
+            </p>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                const trimmed = renameInput.trim()
+                if (!trimmed || trimmed === renamingScenario.originalName) {
+                  setRenamingScenario(null)
+                  return
+                }
+                renameScenario.mutate({
+                  id: renamingScenario.id,
+                  scenarioName: trimmed,
+                })
+              }}
+              className="mt-4 space-y-4"
+            >
+              <input
+                type="text"
+                autoFocus
+                value={renameInput}
+                onChange={(e) => setRenameInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape" && !renameScenario.isPending) {
+                    setRenamingScenario(null)
+                  }
+                }}
+                placeholder="Nama skenario baru"
+                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-amber-500 focus:outline-hidden focus:ring-2 focus:ring-amber-500/20 transition"
+              />
+              <div className="flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setRenamingScenario(null)}
+                  disabled={renameScenario.isPending}
+                  className="rounded-xl px-3.5 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 transition cursor-pointer disabled:opacity-50"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={renameScenario.isPending || !renameInput.trim()}
+                  className="rounded-xl bg-amber-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-amber-400 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {renameScenario.isPending ? "Menyimpan..." : "Simpan"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </section>
   )
 }

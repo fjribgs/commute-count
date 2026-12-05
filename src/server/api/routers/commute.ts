@@ -1,7 +1,7 @@
 import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { createTRPCRouter, protectedProcedure } from "@/server/api/trpc";
-import { routes, vehicles } from "@/server/db/schema";
+import { commuteScenarios, routes, vehicles } from "@/server/db/schema";
 
 const vehicleInputSchema = z.object({
   name: z.string().min(1, "Nama kendaraan wajib diisi").max(100),
@@ -275,4 +275,101 @@ export const commuteRouter = createTRPCRouter({
       activeRoute: activeRoute ?? null,
     };
   }),
+
+  // --- SCENARIOS ---
+  getScenarios: protectedProcedure.query(async ({ ctx }) => {
+    return ctx.db.query.commuteScenarios.findMany({
+      where: eq(commuteScenarios.userId, ctx.session.user.id),
+      orderBy: [desc(commuteScenarios.createdAt)],
+    });
+  }),
+
+  saveScenario: protectedProcedure
+    .input(
+      z.object({
+        scenarioName: z.string().min(1).max(150),
+        vehicleId: z.string().optional(),
+        distanceKm: z.number().positive(),
+        commuteDaysPerMonth: z.number().int().min(1).max(31),
+        avgTrafficMinutes: z.number().min(0),
+        variabilityLevel: z.enum(["LOW", "MEDIUM", "HIGH"]),
+        targetMonthlyBudget: z.number().int().positive(),
+        expectedMonthlyCost: z.number(),
+        p05MonthlyCost: z.number(),
+        p95MonthlyCost: z.number(),
+        trafficPenaltyCost: z.number(),
+        budgetSafetyProbability: z.number(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const stdDevMap = { LOW: 5, MEDIUM: 15, HIGH: 30 } as const;
+
+      await ctx.db
+        .update(commuteScenarios)
+        .set({ isCurrentActive: false })
+        .where(eq(commuteScenarios.userId, ctx.session.user.id));
+
+      const [created] = await ctx.db
+        .insert(commuteScenarios)
+        .values({
+          userId: ctx.session.user.id,
+          vehicleId: input.vehicleId ?? null,
+          scenarioName: input.scenarioName,
+          isCurrentActive: true,
+          distanceKm: input.distanceKm,
+          commuteDaysPerMonth: input.commuteDaysPerMonth,
+          avgTrafficMinutes: input.avgTrafficMinutes,
+          stdDevTrafficMinutes: stdDevMap[input.variabilityLevel],
+          variabilityLevel: input.variabilityLevel,
+          targetMonthlyBudget: input.targetMonthlyBudget,
+          expectedMonthlyCost: input.expectedMonthlyCost,
+          medianMonthlyCost: input.expectedMonthlyCost,
+          stdDevMonthlyCost: 0,
+          p05MonthlyCost: input.p05MonthlyCost,
+          p95MonthlyCost: input.p95MonthlyCost,
+          trafficPenaltyCost: input.trafficPenaltyCost,
+          budgetSafetyProbability: input.budgetSafetyProbability,
+        })
+        .returning();
+
+      return created;
+    }),
+
+      renameScenario: protectedProcedure
+    .input(
+      z.object({
+        id: z.string().min(1),
+        scenarioName: z.string().min(1, "Nama skenario wajib diisi").max(150),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const [updated] = await ctx.db
+        .update(commuteScenarios)
+        .set({ scenarioName: input.scenarioName })
+        .where(
+          and(
+            eq(commuteScenarios.id, input.id),
+            eq(commuteScenarios.userId, ctx.session.user.id),
+          ),
+        )
+        .returning();
+
+      return updated;
+    }),
+
+  deleteScenario: protectedProcedure
+    .input(z.object({ id: z.string().min(1) }))
+    .mutation(async ({ ctx, input }) => {
+      const [deleted] = await ctx.db
+        .delete(commuteScenarios)
+        .where(
+          and(
+            eq(commuteScenarios.id, input.id),
+            eq(commuteScenarios.userId, ctx.session.user.id),
+          ),
+        )
+        .returning();
+
+      return deleted;
+    }),
 });
