@@ -181,13 +181,13 @@ export default function RoutesSection() {
                       <td className="px-6 py-4 text-right">
                         <DropdownMenu>
                           <DropdownMenuTrigger>
-                            <button
+                            <Button
                               type="button"
                               className="cursor-pointer rounded-md p-1 text-slate-600 transition hover:bg-slate-200/50 hover:text-slate-800 focus:outline-none"
                               aria-label={`Opsi untuk ${route.name}`}
                             >
                               <MoreHorizontal className="size-4" />
-                            </button>
+                            </Button>
                           </DropdownMenuTrigger>
 
                           <DropdownMenuContent
