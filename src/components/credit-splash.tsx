@@ -86,7 +86,7 @@ export function CreditSplash() {
             Dibuat Oleh
           </p>
           <h2 className="mt-1 text-2xl font-bold">Rafi Islami Pasha Dini Hari Putra</h2>
-          <p className="text-sm text-zinc-500">NIM: 240000</p>
+          <p className="text-sm text-zinc-500">NIM: 2404777</p>
         </div>
 
         <div

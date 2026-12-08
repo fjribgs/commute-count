@@ -183,7 +183,7 @@ export default function RoutesSection() {
                           <DropdownMenuTrigger>
                             <Button
                               type="button"
-                              className="cursor-pointer rounded-md p-1 text-slate-600 transition hover:bg-slate-200/50 hover:text-slate-800 focus:outline-none"
+                              className="cursor-pointer rounded-md p-1 text-slate-600 transition bg-transparent hover:bg-slate-200/50 hover:text-slate-800 focus:outline-none"
                               aria-label={`Opsi untuk ${route.name}`}
                             >
                               <MoreHorizontal className="size-4" />

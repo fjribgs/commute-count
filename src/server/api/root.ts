@@ -2,7 +2,8 @@ import { postRouter } from "@/server/api/routers/post";
 import { createCallerFactory, createTRPCRouter } from "@/server/api/trpc";
 import { commuteRouter } from "@/server/api/routers/commute";
 import { logsRouter } from "@/server/api/routers/logs";
-import { statisticalRouter } from "./routers/statistical";
+import { chatbotRouter } from "@/server/api/routers/chatbot";
+import { statisticalRouter } from "@/server/api/routers/statistical";
 
 /**
  * This is the primary router for your server.
@@ -14,6 +15,7 @@ export const appRouter = createTRPCRouter({
   commute: commuteRouter,
   logs: logsRouter,
   statistical: statisticalRouter,
+  chatbot: chatbotRouter,
 });
 
 // export type definition of API

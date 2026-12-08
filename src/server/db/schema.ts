@@ -297,6 +297,28 @@ export const dailyLogs = sqliteTable(
   ],
 );
 
+export const chatMessages = sqliteTable(
+  "chat_message",
+  (d) => ({
+    id: d
+      .text({ length: 255 })
+      .notNull()
+      .primaryKey()
+      .$defaultFn(() => crypto.randomUUID()),
+    userId: d
+      .text({ length: 255 })
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    role: d.text({ length: 20 }).notNull(), // "user" | "model"
+    content: d.text().notNull(),
+    createdAt: d
+      .integer({ mode: "timestamp" })
+      .default(sql`(unixepoch())`)
+      .notNull(),
+  }),
+  (t) => [index("chat_message_user_date_idx").on(t.userId, t.createdAt)],
+);
+
 // relations
 export const userRelations = relations(user, ({ many }) => ({
   account: many(account),
@@ -305,6 +327,7 @@ export const userRelations = relations(user, ({ many }) => ({
   routes: many(routes),
   commuteScenarios: many(commuteScenarios),
   dailyLogs: many(dailyLogs),
+  chatMessages: many(chatMessages),
 }));
 
 export const vehiclesRelations = relations(vehicles, ({ one, many }) => ({
@@ -349,4 +372,8 @@ export const dailyLogsRelations = relations(dailyLogs, ({ one }) => ({
     fields: [dailyLogs.vehicleId],
     references: [vehicles.id],
   }),
+}));
+
+export const chatMessagesRelations = relations(chatMessages, ({ one }) => ({
+  user: one(user, { fields: [chatMessages.userId], references: [user.id] }),
 }));

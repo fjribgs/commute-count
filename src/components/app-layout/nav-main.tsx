@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useNavigationLoader } from "@/components/navigation-loader";
-import { LayoutGrid, Route, CalendarRange, ChartColumn } from "lucide-react";
+import { LayoutGrid, Route, CalendarRange, ChartColumn, BotMessageSquare } from "lucide-react";
 import {
   SidebarGroupLabel,
   SidebarMenu,
@@ -31,6 +31,11 @@ const items = [
     title: "Statistik Mendalam",
     url: "/statistical",
     icon: ChartColumn,
+  },
+  {
+    title: "Chatbot",
+    url: "/chatbot",
+    icon: BotMessageSquare,
   }
 ];
 
