@@ -18,7 +18,7 @@ export default function RegressionModelCard({
               Model Regresi Linear Berganda BBM
             </h2>
             <p className="mt-0.5 text-xs text-slate-400 md:text-sm">
-              Estimasi pemakaian BBM harian yang transparan.
+              Perkiraan pemakaian BBM harian berdasarkan jarak dan kondisi macet.
             </p>
           </div>
 
@@ -28,7 +28,7 @@ export default function RegressionModelCard({
             </span>
           ) : (
             <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-500">
-              Parametrik
+              Estimasi Dasar
             </span>
           )}
         </div>

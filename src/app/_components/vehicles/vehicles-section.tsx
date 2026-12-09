@@ -102,8 +102,8 @@ export default function VehiclesSection() {
 
   return (
     <section className="space-y-4">
-      <div className="flex h-10 items-center justify-between">
-        <div className="flex items-baseline gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <h2 className="text-orange-2xl text-lg font-semibold tracking-tight">
             Kendaraan Saya
           </h2>
@@ -113,14 +113,14 @@ export default function VehiclesSection() {
         </div>
         <Button
           onClick={handleOpenCreate}
-          className="bg-orange-lg hover:bg-orange-lg/90 text-orange-2xl h-full cursor-pointer rounded-lg px-4 font-semibold shadow-none"
+          className="bg-orange-lg hover:bg-orange-lg/90 text-orange-2xl h-10 cursor-pointer rounded-lg px-4 font-semibold shadow-none"
         >
           <Plus className="mr-1.5 size-4 font-semibold" />
           Tambah Kendaraan
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {vehiclesData.map((vehicle) => (
           <div
             key={vehicle.id}
@@ -136,7 +136,7 @@ export default function VehiclesSection() {
             }`}
           >
             <div className="flex items-start justify-between gap-2">
-              <div className="flex items-center gap-3.5">
+              <div className="flex min-w-0 items-center gap-3.5">
                 <div className="bg-orange-sm text-orange-lg flex size-11 shrink-0 items-center justify-center rounded-xl">
                   {vehicle.vehicleType === "CAR" ? (
                     <Car className="size-5" />
@@ -144,17 +144,17 @@ export default function VehiclesSection() {
                     <Bike className="size-5" />
                   )}
                 </div>
-                <div>
-                  <h3 className="text-orange-2xl text-base font-semibold">
+                <div className="min-w-0">
+                  <h3 className="text-orange-2xl truncate text-base font-semibold">
                     {vehicle.name}
                   </h3>
-                  <p className="text-xs text-slate-400">
+                  <p className="truncate text-xs text-slate-400">
                     {vehicle.subtitle ?? "Kendaraan pribadi"}
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex shrink-0 items-center gap-1.5">
                 {vehicle.isActive && (
                   <span className="bg-orange-sm text-orange-xl rounded-full px-3 py-1 text-xs font-medium">
                     Aktif
@@ -228,7 +228,7 @@ export default function VehiclesSection() {
                 <p className="text-[11px] font-medium tracking-wider text-slate-400 uppercase">
                   Jenis BBM
                 </p>
-                <div className="mt-1 flex items-baseline justify-between gap-2">
+                <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
                   <span className="text-orange-2xl text-sm font-medium">
                     {vehicle.fuelType}
                   </span>

@@ -196,51 +196,51 @@ export function buildStatisticalDashboard(
     descriptiveStats: [
       {
         id: "mean",
-        label: "Rerata (μ)",
+        label: "Rata-Rata Biaya",
         value: formatRp(mean),
-        interpretation: "Estimasi biaya bulanan",
+        interpretation: "Perkiraan biaya bulanan secara umum",
       },
       {
         id: "median",
-        label: "Median (P50)",
+        label: "Nilai Tengah",
         value: formatRp(median),
-        interpretation: "Nilai tengah hasil simulasi",
+        interpretation: "Titik tengah dari seluruh hasil simulasi",
       },
       {
         id: "std-dev",
-        label: "Simpangan Baku (σ)",
+        label: "Selisih Naik-Turun",
         value: formatRp(stdDev),
-        interpretation: "Sebaran umum dari rerata",
+        interpretation: "Seberapa jauh biaya bisa bergeser dari rata-rata",
       },
       {
         id: "variance",
-        label: "Varians (σ²)",
+        label: "Tingkat Variasi",
         value: `${variance.toLocaleString("id-ID")} Rp²`,
-        interpretation: "Dispersi kuadrat",
+        interpretation: "Ukuran penyebaran biaya (dalam kuadrat)",
       },
       {
         id: "skewness",
-        label: "Kemencengan",
+        label: "Kecenderungan Biaya",
         value:
           scenario.skewness != null
             ? `${scenario.skewness >= 0 ? "+" : ""}${scenario.skewness.toFixed(2).replace(".", ",")}`
             : "+0,00",
         interpretation:
           (scenario.skewness ?? 0) > 0
-            ? "Menceng ke kanan"
-            : "Simetris / menceng ke kiri",
+            ? "Lebih sering lebih mahal"
+            : "Cukup seimbang",
       },
       {
         id: "iqr",
-        label: "Rentang Antarkuartil (IQR)",
+        label: "Kisaran Biaya Normal",
         value: formatRp(p75 - p25),
-        interpretation: `P25 ${p25.toLocaleString("id-ID")} → P75 ${p75.toLocaleString("id-ID")}`,
+        interpretation: `Rp ${p25.toLocaleString("id-ID")} – Rp ${p75.toLocaleString("id-ID")}`,
       },
       {
         id: "ci-95",
-        label: "Interval Kepercayaan 95%",
+        label: "Kisaran Aman (95%)",
         value: `Rp ${Math.round(p05 / 1000)} rb – Rp ${Math.round(p95 / 1000)} rb`,
-        interpretation: "Batas bawah hingga atas",
+        interpretation: "Batas perkiraan terendah hingga tertinggi",
       },
     ],
     regression: {
