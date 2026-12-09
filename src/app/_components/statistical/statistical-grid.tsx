@@ -32,7 +32,7 @@ export default function StatisticalGrid({ scenarioId }: StatisticalGridProps) {
           kurva CDF, analisis sensitivitas Tornado, dan model regresi BBM.
         </p>
         <Button className="bg-orange-lg hover:bg-orange-xl mt-5 rounded-lg text-white shadow-none">
-          <Link href="/simulator">Buat Skenario Simulasi</Link>
+          <Link href="/">Buat Skenario Simulasi</Link>
         </Button>
       </div>
     );
