@@ -32,10 +32,10 @@ export default function CdfChartCard({ data }: CdfChartCardProps) {
     <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
       <div className="mb-4">
         <h2 className="text-orange-2xl text-lg font-semibold tracking-tight">
-          Fungsi Distribusi Kumulatif (CDF)
+          Peluang Biaya Bulanan
         </h2>
         <p className="mt-0.5 text-xs text-slate-400 md:text-sm">
-          Seberapa besar peluang biaya bulanan di bawah batas tertentu?
+          Seberapa besar kemungkinan biaya bulanan Anda berada di bawah batas tertentu?
         </p>
       </div>
 

@@ -27,7 +27,7 @@ export default function TornadoChartCard({ data }: TornadoChartCardProps) {
     <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
       <div>
         <h2 className="text-orange-2xl text-lg font-semibold tracking-tight">
-          Analisis Sensitivitas (Diagram Tornado)
+          Faktor Penentu Biaya Bulanan
         </h2>
         <p className="mt-0.5 text-xs text-slate-400 md:text-sm">
           Faktor apa yang paling memengaruhi biaya bulanan Anda?
@@ -38,11 +38,11 @@ export default function TornadoChartCard({ data }: TornadoChartCardProps) {
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-1.5">
               <span className="size-2.5 rounded-xs bg-slate-300" />
-              <span>Input lebih rendah</span>
+              <span>Lebih rendah</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="bg-orange-lg size-2.5 rounded-xs" />
-              <span>Input lebih tinggi</span>
+              <span>Lebih tinggi</span>
             </div>
           </div>
           <span className="text-slate-400">Dampak biaya bulanan (Rp)</span>

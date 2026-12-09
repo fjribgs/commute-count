@@ -94,8 +94,8 @@ export default function RoutesSection() {
 
   return (
     <section className="space-y-4">
-      <div className="flex h-10 items-center justify-between">
-        <div className="flex items-baseline gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <h2 className="text-orange-2xl text-lg font-semibold tracking-tight">
             Rute Perjalanan Tersimpan
           </h2>
@@ -107,7 +107,7 @@ export default function RoutesSection() {
         <Button
           onClick={handleOpenCreate}
           variant="outline"
-          className="text-orange-2xl h-full cursor-pointer rounded-lg border-slate-200 bg-white px-4 font-medium shadow-none hover:bg-slate-50"
+          className="text-orange-2xl h-10 cursor-pointer rounded-lg border-slate-200 bg-white px-4 font-medium shadow-none hover:bg-slate-50"
         >
           <Plus className="mr-1.5 size-4" />
           Tambah Rute
@@ -116,7 +116,7 @@ export default function RoutesSection() {
 
       <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs">
         <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left">
+          <table className="w-full min-w-[640px] border-collapse text-left">
             <thead>
               <tr className="border-b border-slate-100 text-xs font-medium text-slate-400 md:text-sm">
                 <th className="px-6 py-4 font-medium">Nama Rute</th>
@@ -180,14 +180,12 @@ export default function RoutesSection() {
                       </td>
                       <td className="px-6 py-4 text-right">
                         <DropdownMenu>
-                          <DropdownMenuTrigger>
-                            <Button
-                              type="button"
-                              className="cursor-pointer rounded-md p-1 text-slate-600 transition bg-transparent hover:bg-slate-200/50 hover:text-slate-800 focus:outline-none"
-                              aria-label={`Opsi untuk ${route.name}`}
-                            >
-                              <MoreHorizontal className="size-4" />
-                            </Button>
+                          <DropdownMenuTrigger
+                            type="button"
+                            className="cursor-pointer rounded-md p-1 text-slate-600 transition bg-transparent hover:bg-slate-200/50 hover:text-slate-800 focus:outline-none"
+                            aria-label={`Opsi untuk ${route.name}`}
+                          >
+                            <MoreHorizontal className="size-4" />
                           </DropdownMenuTrigger>
 
                           <DropdownMenuContent

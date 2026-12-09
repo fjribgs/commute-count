@@ -17,7 +17,7 @@ export default function DescriptiveStatsCard({
     <div className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-xs">
       <div className="p-6 pb-4">
         <h2 className="text-orange-2xl text-lg font-semibold tracking-tight">
-          Ringkasan Statistik Deskriptif &amp; Inferensial
+          Ringkasan Perkiraan Biaya Bulanan
         </h2>
         <p className="mt-0.5 text-xs text-slate-400 md:text-sm">{subtitle}</p>
       </div>
@@ -26,9 +26,9 @@ export default function DescriptiveStatsCard({
         <table className="w-full border-collapse text-left">
           <thead>
             <tr className="border-y border-slate-100 bg-slate-50/70 text-xs font-medium tracking-wider text-slate-400 uppercase">
-              <th className="px-6 py-3 font-medium">Statistik</th>
+              <th className="px-6 py-3 font-medium">Ukuran</th>
               <th className="px-6 py-3 font-medium">Nilai</th>
-              <th className="px-6 py-3 font-medium">Interpretasi</th>
+              <th className="px-6 py-3 font-medium">Penjelasan</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 text-sm">
