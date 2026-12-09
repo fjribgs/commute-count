@@ -80,9 +80,8 @@ function runRouteMonteCarlo(
         route.avgTrafficMinutes + z * route.stdDevTrafficMinutes,
       );
 
-      const dailyFuelLiters =
-        baseFuelPerDay +
-        simulatedTrafficMinutes * vehicle.idleFuelRateLiterPerMin;
+      const trafficFactor = 1 + (simulatedTrafficMinutes / 10) * 0.06;
+      const dailyFuelLiters = baseFuelPerDay * trafficFactor;
 
       monthlyTotalCost += dailyFuelLiters * vehicle.fuelPricePerLiter;
     }
@@ -317,13 +316,6 @@ export default function ComparisonSection() {
                   {formatRupiah(statsA.meanMonthlyCost)}
                 </p>
               </div>
-
-              <div>
-                <p className="text-xs text-slate-400">Varians Biaya</p>
-                <p className="mt-1 font-mono text-xs font-medium text-slate-700">
-                  {formatVariance(statsA.varianceCost)}
-                </p>
-              </div>
             </div>
 
             <div className="mt-6 flex items-center gap-4">
@@ -389,13 +381,6 @@ export default function ComparisonSection() {
                   {formatRupiah(statsB.meanMonthlyCost)}
                 </p>
               </div>
-
-              <div>
-                <p className="text-xs text-slate-400">Varians biaya</p>
-                <p className="mt-1 font-mono text-xs font-medium text-slate-700">
-                  {formatVariance(statsB.varianceCost)}
-                </p>
-              </div>
             </div>
 
             <div className="mt-6 flex items-center gap-4">
@@ -427,12 +412,7 @@ export default function ComparisonSection() {
             </span>
           ) : (
             <span>
-              {recommendedLabel} hemat ~{formatRupiah(monthlySavings)}/bulan
-              {varianceDiffPercent > 0
-                ? ` dengan varians biaya ${varianceDiffPercent}% lebih rendah.`
-                : varianceDiffPercent < 0
-                  ? ` meskipun varians biaya ${Math.abs(varianceDiffPercent)}% lebih tinggi.`
-                  : " dengan tingkat varians biaya yang setara."}
+              {recommendedLabel} lebih hemat
             </span>
           )}
         </div>
