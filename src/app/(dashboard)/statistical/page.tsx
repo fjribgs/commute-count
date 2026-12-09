@@ -4,6 +4,8 @@ import StatisticalGrid from "@/app/_components/statistical/statistical-grid";
 import PageBreadcrumb from "@/components/page-breadcrumb";
 import { api, HydrateClient } from "@/trpc/server";
 
+export const dynamic = "force-dynamic";
+
 export default async function StatisticalPage() {
   void api.statistical.getDeepAnalysis.prefetch();
 

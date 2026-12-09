@@ -10,6 +10,8 @@ import HeaderSection from "@/app/_components/overview/header-section";
 import VehiclesSection from "@/app/_components/vehicles/vehicles-section";
 import OverviewClient from "../_components/overview/overview-client";
 
+export const dynamic = "force-dynamic";
+
 export default async function HomePage() {
   const session = await auth.api.getSession({
     headers: await headers(),

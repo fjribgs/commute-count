@@ -5,6 +5,8 @@ import VehiclesSection from "@/app/_components/vehicles/vehicles-section";
 import PageBreadcrumb from "@/components/page-breadcrumb";
 import { api, HydrateClient } from "@/trpc/server";
 
+export const dynamic = "force-dynamic";
+
 export default async function VehiclesPage() {
   void api.commute.getVehicles.prefetch();
   void api.commute.getRoutes.prefetch();
