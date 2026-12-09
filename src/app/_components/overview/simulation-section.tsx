@@ -366,7 +366,7 @@ function handleSelectScenario(s: (typeof scenarios)[number]) {
               className="w-full rounded-xl bg-orange-lg py-3.5 px-4 text-center text-sm font-semibold text-slate-950 hover:opacity-90 active:scale-[0.99] transition shadow-xs cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
             >
               {/* Teks berubah saat loading */}
-              {isRunning ? "Lagi ngitung…" : "Jalanin 5.000 Simulasi Monte Carlo"}
+              {isRunning ? "Lagi ngitung…" : "Jalankan 5.000 Simulasi"}
             </button>
           </div>
         </div>

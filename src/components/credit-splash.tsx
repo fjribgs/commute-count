@@ -74,7 +74,7 @@ export function CreditSplash() {
             Dibuat Oleh
           </p>
           <h2 className="mt-1 text-2xl font-bold">Nabil Rizky Ramadhan Setiawan</h2>
-          <p className="text-sm text-zinc-500">NIM: 2400000</p>
+          <p className="text-sm text-zinc-500">NIM: 2403272</p>
         </div>
 
         <div
