@@ -4,6 +4,8 @@ import PageBreadcrumb from "@/components/page-breadcrumb";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api, HydrateClient } from "@/trpc/server";
 
+export const dynamic = "force-dynamic";
+
 function LogsLoadingFallback() {
   return (
     <div className="space-y-5">

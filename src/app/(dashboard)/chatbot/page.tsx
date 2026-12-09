@@ -4,6 +4,8 @@ import ChatbotHeaderSection from "@/app/_components/chatbot/header-section";
 import PageBreadcrumb from "@/components/page-breadcrumb";
 import { api, HydrateClient } from "@/trpc/server";
 
+export const dynamic = "force-dynamic";
+
 export default async function ChatbotPage() {
   void api.chatbot.getHistory.prefetch();
   void api.statistical.getDeepAnalysis.prefetch();
