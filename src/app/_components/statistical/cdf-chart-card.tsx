@@ -19,7 +19,8 @@ interface CdfChartCardProps {
 }
 
 const formatCurrencyShort = (val: number) => `Rp ${Math.round(val / 1000)} rb`;
-const formatCurrencyFull = (val: number) => `Rp ${val.toLocaleString("id-ID")}`;
+const formatCurrencyFull = (val: number) =>
+  `Rp ${val.toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 export default function CdfChartCard({ data }: CdfChartCardProps) {
   const [isChartHovered, setIsChartHovered] = useState(false);

@@ -234,7 +234,7 @@ export function buildStatisticalDashboard(
         id: "iqr",
         label: "Kisaran Biaya Normal",
         value: formatRp(p75 - p25),
-        interpretation: `Rp ${p25.toLocaleString("id-ID")} – Rp ${p75.toLocaleString("id-ID")}`,
+        interpretation: `Rp ${p25.toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} – Rp ${p75.toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
       },
       {
         id: "ci-95",

@@ -6,8 +6,6 @@ import { NavigationLoaderProvider } from "@/components/navigation-loader";
 
 import { TRPCReactProvider } from "@/trpc/react";
 
-import { CreditSplash } from "@/components/credit-splash";
-
 export const metadata: Metadata = {
   title: "Commute Count",
   description: "Commute Count description",
@@ -25,7 +23,6 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.className} antialiased scroll-smooth`}>
       <body>
-        <CreditSplash />
         <NavigationLoaderProvider>
           <TRPCReactProvider>
             {children}

@@ -317,13 +317,6 @@ export default function ComparisonSection() {
                   {formatRupiah(statsA.meanMonthlyCost)}
                 </p>
               </div>
-
-              <div>
-                <p className="text-xs text-slate-400">Varians Biaya</p>
-                <p className="mt-1 font-mono text-xs font-medium text-slate-700">
-                  {formatVariance(statsA.varianceCost)}
-                </p>
-              </div>
             </div>
 
             <div className="mt-6 flex items-center gap-4">
@@ -388,14 +381,7 @@ export default function ComparisonSection() {
                 <p className="text-orange-2xl mt-1.5 font-mono text-2xl font-bold tracking-tight">
                   {formatRupiah(statsB.meanMonthlyCost)}
                 </p>
-              </div>
-
-              <div>
-                <p className="text-xs text-slate-400">Varians biaya</p>
-                <p className="mt-1 font-mono text-xs font-medium text-slate-700">
-                  {formatVariance(statsB.varianceCost)}
-                </p>
-              </div>
+              </div>{/*  */}
             </div>
 
             <div className="mt-6 flex items-center gap-4">

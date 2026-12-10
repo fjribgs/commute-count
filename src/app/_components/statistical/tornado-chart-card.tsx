@@ -87,7 +87,7 @@ export default function TornadoChartCard({ data }: TornadoChartCardProps) {
               formatter={(value, name) => {
                 const num = Number(value ?? 0);
                 const sign = num > 0 ? "+" : num < 0 ? "-" : "";
-                const formattedRp = `${sign}Rp ${Math.abs(num).toLocaleString("id-ID")}`;
+                const formattedRp = `${sign}Rp ${Math.abs(num).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
                 return [
                   formattedRp,
                   name === "lowImpact" ? "Skenario Optimis (Input Rendah)" : "Skenario Pesimis (Input Tinggi)",

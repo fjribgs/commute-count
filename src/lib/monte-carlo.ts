@@ -157,7 +157,7 @@ export function runMonteCarlo(input: SimInput, iterations = 5000): SimResult {
   // ---- Label sumbu X (6 label merata) ----
   const xAxisLabels = Array.from({ length: 6 }, (_, i) => {
     const val = minVal + (range / 5) * i
-    return `Rp ${Math.round(val / 1000)}k`
+    return `Rp ${Math.round(val / 1000)}rb`
   })
 
   // ---- Posisi marker Mean & P95 di chart (% dari kiri) ----

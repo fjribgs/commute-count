@@ -26,15 +26,15 @@ function formatRp(value: number): string {
 // ---- Data Default (sebelum simulasi dijalankan) ----
 // Ini yang tampil saat halaman baru dibuka
 const DEFAULT: SimResult = {
-  mean:           285_400,
-  p5:             245_000,
-  p95:            335_000,
-  trafficPenalty:  75_200,
-  budgetSafety:    78.4,
-  histogramBars:  [2,3,5,8,12,16,22,28,38,48,58,68,76,88,98,92,100,94,90,80,68,56,44,34,26,18,12,8,5,3,2],
-  xAxisLabels:    ["Rp 180k","Rp 220k","Rp 260k","Rp 300k","Rp 340k","Rp 380k"],
-  meanPercent:    52,
-  p95Percent:     74,
+  mean:           0,
+  p5:             0,
+  p95:            0,
+  trafficPenalty: 0,
+  budgetSafety:   0,
+  histogramBars:  Array(31).fill(0) as number[],
+  xAxisLabels:    ["Rp 0rb","Rp 0rb","Rp 0rb","Rp 0rb","Rp 0rb","Rp 0rb"],
+  meanPercent:    0,
+  p95Percent:     0,
 }
 
 export default function KPISection({ result }: Props) {
@@ -75,9 +75,9 @@ export default function KPISection({ result }: Props) {
               Rentang 95% Confidence
             </span>
             <div className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 font-mono">
-              Rp {Math.round(data.p5 / 1000)}k{" "}
+              Rp {Math.round(data.p5 / 1000)}rb{" "}
               <span className="font-sans font-normal text-slate-400">–</span>{" "}
-              Rp {Math.round(data.p95 / 1000)}k
+              Rp {Math.round(data.p95 / 1000)}rb
             </div>
           </div>
           <div className="pt-4 text-xs font-medium text-slate-500">

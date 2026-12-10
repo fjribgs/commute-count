@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { UserRound, ChevronsUpDown, LogOut } from "lucide-react";
+import { UserRound, ChevronsUpDown, LogOut, Info } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import { useNavigationLoader } from "@/components/navigation-loader";
 import { Button } from "@/components/ui/button";
@@ -93,7 +93,20 @@ export function NavUser() {
             <div className="p-2">
               <div className="text-sm font-medium">{user?.name}</div>
               <div className="text-muted-foreground text-xs">{user?.email}</div>
-              <div className="mt-2 text-base">
+              <div className="mt-2 flex flex-col gap-1.5 text-base">
+                <Button
+                  onClick={() => {
+                    if (pathname !== "/about") {
+                      startLoading();
+                    }
+                    router.push("/about");
+                  }}
+                  variant="outline"
+                  className="flex w-full cursor-pointer items-center justify-start gap-2 rounded-sm py-1!"
+                >
+                  <Info />
+                  Tentang Pengembang
+                </Button>
                 <Button
                   onClick={handleLogout}
                   disabled={isLoggingOut}
