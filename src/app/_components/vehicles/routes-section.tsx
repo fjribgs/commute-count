@@ -47,7 +47,7 @@ export default function RoutesSection() {
     },
     onSuccess: async (activated) => {
       await Promise.all([
-        utils.commute.getVehicles.invalidate(),
+        utils.commute.getRoutes.invalidate(),
         utils.commute.getActiveContext.invalidate(),
       ]);
       finishWithToast(`Rute "${activated?.name}" sekarang menjadi rute aktif.`);
@@ -65,7 +65,10 @@ export default function RoutesSection() {
       startLoading();
     },
     onSuccess: async (deleted) => {
-      await utils.commute.getRoutes.invalidate();
+      await Promise.all([
+        utils.commute.getRoutes.invalidate(),
+        utils.commute.getActiveContext.invalidate()
+      ]);
       finishWithToast(`Rute "${deleted?.name}" berhasil dihapus.`);
       setRouteToDelete(null);
     },

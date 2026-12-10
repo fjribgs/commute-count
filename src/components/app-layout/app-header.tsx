@@ -12,7 +12,6 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { Button } from "@/components/ui/button";
 import { useBreadcrumb } from "@/hooks/use-breadcrumb";
 import { api } from "@/trpc/react";
 
@@ -89,11 +88,13 @@ export function AppHeader() {
               </>
             )}
           </Link>
-
-          <Button className="text-orange-2xl bg-orange-lg text-medium hover:bg-orange-lg/90 flex h-full cursor-pointer items-center justify-center gap-2 px-3 font-semibold sm:px-4">
-            <Plus className="h-4 w-4 font-semibold" />
-            <span className="hidden sm:inline">Simulasi Baru</span>
-          </Button>
+          <Link
+            href="/"
+            className="text-orange-2xl bg-orange-lg text-medium hover:bg-orange-lg/90 flex h-full cursor-pointer items-center justify-center gap-2 px-4 font-semibold rounded-lg text-sm"
+          >
+            <Plus className="font-semibold size-4" />
+            <span>Simulasi Baru</span>
+          </Link>
         </div>
       </div>
     </header>
